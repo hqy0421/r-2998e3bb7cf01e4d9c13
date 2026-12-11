@@ -75,6 +75,58 @@ test('交接包可回读工作值，分页恰好覆盖条目', () => {
   assert.throws(() => readPacket({...packet, proof: {id: 'different'}}, sample), /版次不符/);
 });
 
+test('交接逐字段保留原稿，改回原样的项不再算改动，隐藏字段一并入包', () => {
+  const session = new ReviewSession(sample);
+  const entry = session.group.entries[0];
+  session.update('S01', 'value', '30.91');
+  session.update('S01', 'value', entry.value);
+  session.update('S02', 'unit', 'mS/cm');
+  session.update('S02', 'note', '需同站复采核对');
+  session.setPreference('fieldMode', 'primary');
+  const rows = listRows(session, 'all');
+  const s01 = rows.find(row => row.id === 'S01');
+  assert.equal(s01.fields.some(field => field.changed), false);
+  const s02 = rows.find(row => row.id === 'S02');
+  const unitField = s02.fields.find(field => field.name === 'unit');
+  const noteField = s02.fields.find(field => field.name === 'note');
+  assert.equal(unitField.original, 'PSU');
+  assert.equal(unitField.proposed, 'mS/cm');
+  assert.equal(unitField.changed, true);
+  assert.equal(noteField.original, '');
+  assert.equal(noteField.proposed, '需同站复采核对');
+  // primary 主审视图只显示 value/note，unit 改动仍在交接包内并标记为不可见
+  assert.deepEqual(s02.visibleFields, ['value', 'note']);
+  assert.equal(s02.fields.map(field => field.name).join(','),
+    'value,unit,uncertainty,flag,note');
+  assert.equal(s02.fields.filter(field => field.changed).length, 2);
+  const packet = createPacket(session, {
+    scope: 'all',
+    evaluation: null,
+    pages: dividePages(rows, session.layout)
+  });
+  const receiver = new ReviewSession(sample);
+  applyPacket(receiver, readPacket(packet, sample));
+  assert.equal(receiver.working(session.group.entries[1]).unit, 'mS/cm');
+  assert.equal(receiver.working(session.group.entries[0]).value, entry.value);
+});
+
+test('处理状态变更进入逐字段对照并可回读', () => {
+  const session = new ReviewSession(sample);
+  session.update('S03', 'disposition', 'verified');
+  const row = listRows(session, 'all').find(item => item.id === 'S03');
+  assert.equal(row.dispositionChanged, true);
+  assert.equal(row.originalDisposition, 'pending');
+  assert.equal(row.disposition, 'verified');
+  const packet = createPacket(session, {
+    scope: 'all',
+    evaluation: null,
+    pages: dividePages(listRows(session, 'all'), session.layout)
+  });
+  const receiver = new ReviewSession(sample);
+  applyPacket(receiver, readPacket(packet, sample));
+  assert.equal(receiver.working(receiver.group.entries[2]).disposition, 'verified');
+});
+
 test('切组预算接受实测列表并汇总，各资源保留可核查体积', () => {
   const samples = [
     {settled: 20, longTasks: []},

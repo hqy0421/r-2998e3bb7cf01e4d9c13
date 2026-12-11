@@ -31,7 +31,7 @@ export function createHandoff({session, onImport, notice, activity, getBudget}) 
     );
     pages.replaceChildren(pagesView(index));
     rows.replaceChildren(previewTable(selected));
-    checks.replaceChildren(reviewHandoff(selected, index, session.resourceReceipt));
+    checks.replaceChildren(reviewHandoff(session, selected, index, session.resourceReceipt));
   }
 
   function choose(next) {

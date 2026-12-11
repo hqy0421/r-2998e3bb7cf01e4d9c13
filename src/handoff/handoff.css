@@ -92,6 +92,36 @@
     font-size: .79rem;
   }
 
+  .handoff-change-section {
+    padding-top: 8px;
+  }
+
+  .handoff-change-section h4 {
+    margin-bottom: 6px;
+    font-size: .84rem;
+    color: var(--teal);
+  }
+
+  .handoff-change-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .handoff-change-list .data-table caption {
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .handoff-change-list .data-table td:nth-child(2),
+  .handoff-change-list .data-table td:nth-child(3) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .handoff-change-list .data-table td:last-child {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
   .handoff-resources summary {
     cursor: pointer;
     color: var(--teal);

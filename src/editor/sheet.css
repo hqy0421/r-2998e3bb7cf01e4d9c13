@@ -198,6 +198,32 @@
     font-size: .86rem;
   }
 
+  .reference-row {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .reference-label {
+    color: var(--muted);
+    font-size: .75rem;
+    font-weight: 700;
+  }
+
+  .reference-value {
+    min-width: 0;
+    padding: 3px 6px;
+    border: 1px solid #d8e1db;
+    border-radius: 5px;
+    background: var(--paper);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    user-select: text;
+    cursor: text;
+    overflow-wrap: anywhere;
+  }
+
   .sheet[data-field-mode="primary"] [data-field-slot="unit"],
   .sheet[data-field-mode="primary"] [data-field-slot="uncertainty"],
   .sheet[data-field-mode="primary"] [data-field-slot="flag"],

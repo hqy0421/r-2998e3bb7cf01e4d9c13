@@ -39,7 +39,7 @@ export function proofCard(entry, original, group, settings, callbacks) {
     class: 'proof-card',
     'aria-labelledby': title.id,
     dataset: {proofCard: entry.id, disposition: entry.disposition}
-  }, main, settings.reference ? originalFields(original, callbacks) : null);
+  }, main, settings.reference ? originalFields(original) : null);
 }
 
 function jumpForm(callbacks) {

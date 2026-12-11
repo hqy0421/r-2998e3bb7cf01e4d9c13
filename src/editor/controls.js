@@ -93,25 +93,21 @@ export function noteFields(entry, callbacks) {
   ));
 }
 
-export function originalFields(original, callbacks) {
-  const value = element('input', {
-    type: 'text',
-    'aria-label': original.id + ' 原值',
-    dataset: {referenceField: 'value', entryId: original.id},
-    value: original.value,
-    onchange: event => callbacks.change(original.id, 'value', event.currentTarget.value)
-  });
-  const unit = element('input', {
-    type: 'text',
-    'aria-label': original.id + ' 原单位',
-    dataset: {referenceField: 'unit', entryId: original.id},
-    value: original.unit,
-    onchange: event => callbacks.change(original.id, 'unit', event.currentTarget.value)
-  });
-  return element('aside', {class: 'original-fields', 'aria-label': original.id + ' 原文'},
-    element('h4', {}, '原文对照'),
-    field('原值', value),
-    field('原单位', unit),
+function referenceRow(label, kind, entryId, value) {
+  return element('div', {class: 'reference-row'},
+    element('span', {class: 'reference-label'}, label),
+    element('span', {
+      class: 'reference-value',
+      dataset: {referenceField: kind, entryId}
+    }, value)
+  );
+}
+
+export function originalFields(original) {
+  return element('aside', {class: 'original-fields', 'aria-label': original.id + ' 原文（只读参考）'},
+    element('h4', {}, '原文对照（只读，可选取复制）'),
+    referenceRow('原值', 'value', original.id, original.value),
+    referenceRow('原单位', 'unit', original.id, original.unit),
     element('p', {}, '原稿标示不确定度 ±' + original.uncertainty),
     element('p', {class: 'muted'}, displayStatus(original.disposition) + ' · ' + original.description)
   );

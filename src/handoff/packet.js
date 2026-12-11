@@ -1,4 +1,6 @@
-import {FIELD_LABELS, visibleFields} from '../model/schema.js';
+import {
+  FIELD_LABELS, FIELD_ORDER, displayStatus, visibleFields
+} from '../model/schema.js';
 import {handoffBudget} from '../lab/budget.js';
 
 export const FORMAT = 'accessible-focus-cost/proof-handoff@1';
@@ -16,28 +18,38 @@ function noteExcerpt(note) {
   return firstLine.slice(0, 240);
 }
 
-function compareFields(session, entry, fields) {
+function compareFields(session, entry) {
   const original = session.original(entry);
   const working = session.working(entry);
-  return fields.map(field => ({
-    name: field,
-    label: PACKET_FIELDS[field],
-    original: field === 'note' ? noteExcerpt(original.note) : working[field],
-    proposed: field === 'note' ? noteExcerpt(working.note) : working[field]
-  }));
+  // 逐字段对照原稿与工作栏；字段全集都要入包，主审视图暂时隐藏的改动也不丢。
+  return FIELD_ORDER.map(field => {
+    const source = original[field] ?? '';
+    const proposed = working[field] ?? '';
+    return {
+      name: field,
+      label: PACKET_FIELDS[field],
+      original: field === 'note' ? noteExcerpt(source) : source,
+      proposed: field === 'note' ? noteExcerpt(proposed) : proposed,
+      changed: source !== proposed
+    };
+  });
 }
 
 export function listRows(session, scope) {
   return session.group.entries
     .filter(entry => scope === 'question' ? session.working(entry).disposition === scope : true)
     .map(entry => {
+      const original = session.original(entry);
       const current = session.working(entry);
       return {
         id: entry.id,
         label: entry.label,
         citation: entry.description,
         disposition: current.disposition,
-        fields: compareFields(session, entry, visibleFields(session.fieldMode))
+        originalDisposition: original.disposition,
+        dispositionChanged: current.disposition !== original.disposition,
+        visibleFields: visibleFields(session.fieldMode),
+        fields: compareFields(session, entry)
       };
     });
 }
